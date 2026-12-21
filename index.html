@@ -39,8 +39,7 @@ pre{white-space:pre-wrap;font:inherit;margin:0 0 12px}
 <p>نسخة تجريبية: المنتجات والأسعار أمثلة مؤقتة.</p></header>
 <div id="grid"></div>
 <h2>طلبك</h2>
-<form class="order" name="orders" method="POST" data-netlify="true" netlify-honeypot="company">
-<input type="hidden" name="form-name" value="orders">
+<form class="order" name="orders">
 <input type="hidden" name="order" id="order">
 <p class="hp"><label>اتركه فارغ <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <pre id="summary"></pre>
@@ -72,10 +71,11 @@ document.querySelector("form").onsubmit=async e=>{
   const f=e.target;
   if(!$("order").value)return;
   $("send").disabled=true;$("note").textContent="جاري الإرسال...";
+  if(f.company.value)return;
+  const msg=[$("order").value,"الاسم: "+$("name").value,"الموبايل: "+$("phone").value,"المحافظة: "+$("gov").value,"العنوان: "+$("address").value,"ملاحظات: "+$("notes").value].join("\n");
   try{
-    const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()});
-    if(!r.ok)throw 0;
-    f.reset();q.fill(0);render();$("note").textContent="وصلنا طلبك، وهنتواصل معاك للتأكيد.";
+    await fetch("https://docs.google.com/forms/d/e/1FAIpQLSfPdDUS3JXWA2SmrcofnQ2-mdqHw9ei6GK93Asqm4wzaYW88Q/formResponse",{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.479780373":msg})});
+    f.reset();q.fill(0);render();$("note").textContent="طلبك اتبعت. لو ما تواصلناش معاك خلال يوم، كلمنا على واتساب.";
   }catch{
     $("send").disabled=false;$("note").textContent="الطلب ما اتبعتش. جرّب تاني أو كلمنا على واتساب.";
   }
